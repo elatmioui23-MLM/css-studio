@@ -84,6 +84,44 @@ input[type=checkbox]{accent-color:#5446c8}
 <section class="panel"><div class="panelhead"><h2>Source code</h2><span class="spacer"></span><span class="badge" id="mode">CSS</span></div><textarea class="editor" id="source" spellcheck="false" aria-label="CSS or HTML source"></textarea><div class="status" id="status" role="status"></div></section>
 <section class="panel"><div class="panelhead"><h2>Property controls</h2><span class="spacer"></span><span class="badge" id="count">0</span></div><div class="panelbody"><input class="filter" id="filter" placeholder="Filter properties or selectors" aria-label="Filter controls"><select id="scope" style="width:100%;margin-bottom:12px" aria-label="Editing scope"><option value="all">All occurrences of property</option><option value="rule">Per selector and media context</option></select><div class="controls" id="controls"></div></div></section>
 </div>
+<details class="panel" id="previewPanel">
+<summary><span class="toolicon">◉</span> Live preview <span class="badge">Responsive</span></summary>
+<div class="panelbody">
+<div class="row"><label for="device">Viewport</label><select id="device"><option value="100%">Desktop</option><option value="768px">Tablet</option><option value="375px">Mobile</option></select><button id="refreshPreview">Refresh preview</button></div>
+<p class="foot">Preview uses a sandboxed document. External resources are disabled. Email clients may render differently.</p>
+<div style="overflow:auto;background:#e8ebf3;padding:12px;margin-top:10px;border-radius:10px"><iframe id="liveFrame" title="Template preview" sandbox="" style="display:block;background:white;border:0;width:100%;height:450px;margin:auto"></iframe></div>
+</div></details>
+<details class="panel" id="editTools">
+<summary><span class="toolicon">✎</span> Editing tools <span class="badge">Selectors &amp; values</span></summary>
+<div class="panelbody">
+<h2>Selector editor</h2><p class="muted">Rename a class or ID in CSS selectors and matching HTML attributes.</p>
+<div class="row" style="margin:10px 0 18px"><input id="oldSelector" placeholder=".old-name or #old-name" aria-label="Current selector"><input id="newSelector" placeholder=".new-name or #new-name" aria-label="New selector"><button id="renameSelector">Rename selector</button></div>
+<h2>Advanced properties</h2><p class="muted">Select a declaration and edit individual values for spacing, borders or typography.</p>
+<div class="row" style="margin:10px 0"><select id="advancedDecl" aria-label="Declaration" style="max-width:100%"></select><button id="loadAdvanced">Edit values</button></div>
+<div id="advancedFields" class="row"></div>
+<hr style="border:0;border-top:1px solid var(--line);margin:18px 0">
+<h2>Find &amp; replace</h2><div class="row" style="margin-top:10px"><input id="findText" placeholder="Find text" aria-label="Find text"><input id="replaceText" placeholder="Replace with" aria-label="Replacement"><select id="replaceScope" aria-label="Replace scope"><option value="all">Entire source</option><option value="css">CSS only</option></select><button id="replaceAll">Replace all</button></div>
+<div class="row" style="margin-top:12px"><button id="formatCSS">Format CSS</button></div>
+<hr style="border:0;border-top:1px solid var(--line);margin:18px 0">
+<h2>Responsive rules</h2><p class="muted">Append a device-specific CSS rule.</p>
+<div class="row" style="margin-top:10px"><select id="ruleDevice" aria-label="Device breakpoint"><option value="480">Mobile · 480px</option><option value="768">Tablet · 768px</option></select><input id="ruleSelector" placeholder=".container" aria-label="Rule selector"><input id="ruleProperty" placeholder="font-size" aria-label="CSS property"><input id="ruleValue" placeholder="16px" aria-label="CSS value"><button id="addRule">Add media rule</button></div>
+<p id="editStatus" class="foot" role="status"></p>
+</div></details>
+<details class="panel" id="presetPanel">
+<summary><span class="toolicon">▣</span> Presets <span class="badge">Local library</span></summary>
+<div class="panelbody">
+<p class="muted">Save the current source as a reusable preset in this browser.</p>
+<div class="row" style="margin-top:10px"><input id="presetName" placeholder="Preset name" aria-label="Preset name"><button id="savePreset">Save preset</button><select id="presetList" aria-label="Saved presets"></select><button id="loadPreset">Load</button><button id="deletePreset">Delete</button></div>
+<p id="presetStatus" class="foot" role="status"></p>
+</div></details>
+<details class="panel" id="qualityPanel">
+<summary><span class="toolicon">✓</span> Compare &amp; checks <span class="badge">Review</span></summary>
+<div class="panelbody">
+<div class="row"><button id="compareSource">Compare with loaded source</button><button id="checkCSS">Check CSS</button><button id="checkEmail">Email compatibility</button></div>
+<p class="foot">Checks are advisory. Test final messages in your target email clients.</p>
+<div id="checkResults" role="status"></div>
+<pre id="diffOutput" style="white-space:pre-wrap;overflow-wrap:anywhere;max-height:350px;overflow:auto"></pre>
+</div></details>
 <details class="panel" style="margin-top:16px">
 <summary><span class="toolicon">#</span> Random tags <span class="badge">8 formats</span></summary>
 <div class="panelbody">
@@ -136,7 +174,7 @@ body { margin: 0; font-family: Arial, Helvetica, sans-serif; color: #808080; }
 </head>
 <body><table class="container"><tr><td>Hello newsletter</td></tr></table></body>
 </html>`;
-let history=[],pos=-1,records=[],filename='newsletter.html', timer;
+let history=[],pos=-1,records=[],filename='newsletter.html', timer,baseline='';
 // Scan CSS without changing its formatting. Strings, comments and function
 // arguments are skipped so punctuation inside them cannot split declarations.
 function scanCSS(css,offset,out){
@@ -274,8 +312,9 @@ function refresh(){
  }
  if(!root.children.length){const el=document.createElement('div');el.className='empty';el.textContent=records.length?'No matching properties.':'No CSS declarations found. Paste a stylesheet or HTML with style tags.';root.append(el)}
  $('status').textContent=records.length+' declarations · '+$('source').value.length+' characters';
+ document.dispatchEvent(new Event('studio-refresh'));
 }
-function load(s,name){$('source').value=s;filename=name; snapshot();refresh()}
+function load(s,name){$('source').value=s;filename=name;baseline=s; snapshot();refresh()}
 $('source').addEventListener('input',()=>{clearTimeout(timer);timer=setTimeout(()=>{snapshot();refresh()},250)});
 $('scope').onchange=refresh;$('filter').oninput=refresh;
 $('sample').onclick=()=>load(sample,'newsletter.html');
@@ -436,6 +475,213 @@ $('downloadVariants').onclick=()=>{
  const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='head-variations.zip';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
 };
 load(sample,'newsletter.html');
+</script>
+<script>
+// Additional workspace tools. All edits go through the existing undo history.
+const toolStatus=(message)=>{$('editStatus').textContent=message};
+function commitToolSource(value,message){
+ if(value!==$('source').value){$('source').value=value;snapshot();refresh()}
+ toolStatus(message);
+}
+function mapStyles(source,fn){
+ if(/<(?:!doctype|html|head|body|style)\b/i.test(source)){
+  return source.replace(/(<style\b[^>]*>)([\s\S]*?)(<\/style\s*>)/gi,(_,a,css,b)=>a+fn(css)+b);
+ }
+ return fn(source);
+}
+function updatePreview(){
+ if(!$('previewPanel').open)return;
+ const source=$('source').value;
+ const html=/<(?:!doctype|html|head|body|style|table|div|p)\b/i.test(source)
+  ?source:'<style>'+source.replace(/<\/style/gi,'<\\/style')+'</style><div class="container"><h1>Newsletter preview</h1><p>Sample paragraph text.</p><a class="buttonstyles">Call to action</a></div>';
+ // The preview cannot execute scripts or load external resources.
+ const policy='<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data:; font-src data:;">';
+ $('liveFrame').srcdoc=policy+html;
+ $('liveFrame').style.width=$('device').value;
+}
+let previewTimer;
+function schedulePreview(){clearTimeout(previewTimer);previewTimer=setTimeout(updatePreview,200)}
+$('previewPanel').ontoggle=updatePreview;
+$('device').onchange=updatePreview;
+$('refreshPreview').onclick=updatePreview;
+document.addEventListener('studio-refresh',schedulePreview);
+
+function renameSelectorCSS(css,oldName,newName){
+ const esc=s=>s.replace(/[.*+?^$\{\}()|[\]\\]/g,'\\$&');
+ const re=new RegExp(esc(oldName)+'(?![\\w-])','g');
+ // Replace only selector preludes, leaving declaration values untouched.
+ let out='',start=0,quote='',comment=false,paren=0;
+ for(let i=0;i<css.length;i++){
+  const c=css[i],n=css[i+1];
+  if(comment){if(c==='*'&&n==='/'){comment=false;i++}continue}
+  if(quote){if(c==='\\'){i++;continue}if(c===quote)quote='';continue}
+  if(c==='/'&&n==='*'){comment=true;i++;continue}
+  if(c==='"'||c==="'"){quote=c;continue}
+  if(c==='('||c==='[')paren++;
+  else if(c===')'||c===']')paren=Math.max(0,paren-1);
+  else if(!paren&&c==='{'){
+   const pre=css.slice(start,i);
+   out+=(pre.trimStart().startsWith('@')?pre:pre.replace(re,newName))+'{';start=i+1;
+  }else if(!paren&&(c===';'||c==='}')){out+=css.slice(start,i+1);start=i+1}
+ }
+ return out+css.slice(start);
+}
+$('renameSelector').onclick=()=>{
+ const a=$('oldSelector').value.trim(),b=$('newSelector').value.trim();
+ if(!/^[.#][a-zA-Z_][\w-]*$/.test(a)||!/^[.#][a-zA-Z_][\w-]*$/.test(b)||a[0]!==b[0]){
+  toolStatus('Use matching class or ID names, such as .old and .new.');return;
+ }
+ let s=mapStyles($('source').value,css=>renameSelectorCSS(css,a,b));
+ if(/<(?:html|head|body|style|!doctype)\b/i.test(s)){
+  s=s.replace(/<(?![!/?])[\w:-]+\b[^>]*>/g,tag=>tag.replace(/\b(class|id)(\s*=\s*)(["'])(.*?)\3/gi,(all,attr,eq,q,v)=>{
+   if(a[0]==='.'&&attr.toLowerCase()==='class')v=v.split(/(\s+)/).map(x=>x===a.slice(1)?b.slice(1):x).join('');
+   else if(a[0]==='#'&&attr.toLowerCase()==='id'&&v===a.slice(1))v=b.slice(1);
+   return attr+eq+q+v+q;
+  }));
+ }
+ commitToolSource(s,'Selector rename complete. Check references in scripts or attribute selectors manually.');
+};
+
+function updateAdvanced(){
+ const select=$('advancedDecl'),previous=select.value;select.replaceChildren();
+ records.forEach((r,i)=>{
+  const o=document.createElement('option');o.value=String(i);
+  o.textContent=r.context+' · '+r.prop+' = '+r.val;select.append(o);
+ });
+ if([...select.options].some(o=>o.value===previous))select.value=previous;
+ $('advancedFields').replaceChildren();
+}
+const quadProps=/^(margin|padding|border-width|border-style|border-color|border-radius)$/;
+function splitValues(value){
+ const result=[];let part='',depth=0;
+ for(const c of value){if(c==='(')depth++;if(c===')')depth--;if(/\s/.test(c)&&depth===0){if(part){result.push(part);part=''}}else part+=c}
+ if(part)result.push(part);return result;
+}
+$('loadAdvanced').onclick=()=>{
+ const r=records[Number($('advancedDecl').value)],root=$('advancedFields');root.replaceChildren();
+ if(!r){toolStatus('No declaration selected.');return}
+ let labels,values;
+ if(quadProps.test(r.prop)&&!r.val.includes('/')){
+  labels=r.prop==='border-radius'?['Top left','Top right','Bottom right','Bottom left']:['Top','Right','Bottom','Left'];
+  const v=splitValues(r.val);if(v.length<1||v.length>4){labels=['Value'];values=[r.val]}
+  else values=[v[0],v[1]||v[0],v[2]||v[0],v[3]||v[1]||v[0]];
+ }else if(r.prop==='border'){
+  const probe=document.createElement('div').style;probe.border=r.val;
+  if(probe.border){labels=['Width','Style','Color'];values=[probe.borderWidth,probe.borderStyle,probe.borderColor]}
+  else{labels=['Value'];values=[r.val]}
+ }else{labels=['Value'];values=[r.val]}
+ const fields=labels.map((name,i)=>{
+  const label=document.createElement('label');label.textContent=name;
+  const input=document.createElement('input');input.value=values[i];input.style.width='110px';input.style.display='block';label.append(input);root.append(label);return input;
+ });
+ const apply=document.createElement('button');apply.textContent='Apply declaration';root.append(apply);
+ const original=$('source').value;
+ apply.onclick=()=>{
+  if(original!==$('source').value){toolStatus('Source changed. Reload the declaration first.');return}
+  const vals=fields.map(f=>f.value.trim());
+  if(vals.some(v=>!v||/[{};]/.test(v))){toolStatus('Enter valid values without braces or semicolons.');return}
+  commitToolSource(original.slice(0,r.a)+vals.join(' ')+original.slice(r.b),'Declaration updated.');
+ };
+};
+$('replaceAll').onclick=()=>{
+ const find=$('findText').value,replacement=$('replaceText').value;
+ if(!find){toolStatus('Enter text to find.');return}
+ let count=0;const replace=s=>{const chunks=s.split(find);count+=chunks.length-1;return chunks.join(replacement)};
+ const s=$('replaceScope').value==='css'?mapStyles($('source').value,replace):replace($('source').value);
+ commitToolSource(s,count+' occurrence(s) replaced.');
+};
+function formatCSS(css){
+ let out='',part='',indent=0,quote='',comment=false,depth=0;
+ const line=(s,level)=>{if(s.trim())out+='  '.repeat(Math.max(0,level))+s.trim()+'\n'};
+ for(let i=0;i<css.length;i++){
+  const c=css[i],n=css[i+1];
+  if(comment){part+=c;if(c==='*'&&n==='/'){part+='/';i++;comment=false;line(part,indent);part=''}continue}
+  if(quote){part+=c;if(c==='\\'){part+=n||'';i++}else if(c===quote)quote='';continue}
+  if(c==='/'&&n==='*'){if(part.trim()){line(part,indent);part=''}part='/*';comment=true;i++;continue}
+  if(c==='"'||c==="'"){quote=c;part+=c;continue}
+  if(c==='\\'){part+=c+(n||'');i++;continue}
+  if(c==='('||c==='[')depth++;
+  if(c===')'||c===']')depth=Math.max(0,depth-1);
+  if(!depth&&c==='{'){line(part.trim()+' {',indent);part='';indent++}
+  else if(!depth&&c===';'){line(part.trim()+';',indent);part=''}
+  else if(!depth&&c==='}'){line(part,indent);part='';indent=Math.max(0,indent-1);line('}',indent)}
+  else part+=c;
+ }
+ line(part,indent);return out.trimEnd();
+}
+$('formatCSS').onclick=()=>commitToolSource(mapStyles($('source').value,formatCSS),'CSS formatted. Use Undo to revert.');
+$('addRule').onclick=()=>{
+ const selector=$('ruleSelector').value.trim(),prop=$('ruleProperty').value.trim(),value=$('ruleValue').value.trim(),width=$('ruleDevice').value;
+ if(!selector||/[{};]/.test(selector)||!/^(?:--)?[a-zA-Z][\w-]*$/.test(prop)||!value||/[{};]/.test(value)){
+  toolStatus('Enter a selector, property and value without braces or semicolons.');return;
+ }
+ const rule='\n@media only screen and (max-width: '+width+'px) {\n  '+selector+' { '+prop+': '+value+'; }\n}\n';
+ let source=$('source').value;
+ if(/<(?:!doctype|html|head|body|style)\b/i.test(source)){
+  const re=/<\/style\s*>/gi,m=[...source.matchAll(re)].pop();
+  if(m)source=source.slice(0,m.index)+rule+source.slice(m.index);
+  else if(/<\/head\s*>/i.test(source))source=source.replace(/<\/head\s*>/i,'<style>'+rule+'</style>\n$&');
+  else{toolStatus('HTML needs a head or style block.');return}
+ }else source+=rule;
+ commitToolSource(source,'Responsive rule added.');
+};
+
+const presetKey='css-studio-presets-v1';
+function getPresets(){try{return JSON.parse(localStorage.getItem(presetKey)||'{}')}catch{return {}}}
+function listPresets(){
+ const list=$('presetList');list.replaceChildren();
+ for(const name of Object.keys(getPresets())){const o=document.createElement('option');o.value=name;o.textContent=name;list.append(o)}
+ $('loadPreset').disabled=$('deletePreset').disabled=!list.options.length;
+}
+$('savePreset').onclick=()=>{
+ const name=$('presetName').value.trim();if(!name){$('presetStatus').textContent='Enter a preset name.';return}
+ try{const p=getPresets();Object.defineProperty(p,name,{value:{source:$('source').value,filename},enumerable:true,configurable:true,writable:true});localStorage.setItem(presetKey,JSON.stringify(p));listPresets();$('presetList').value=name;$('presetStatus').textContent='Preset saved in this browser.'}
+ catch{$('presetStatus').textContent='Browser storage is unavailable or full.'}
+};
+$('loadPreset').onclick=()=>{const p=getPresets()[$('presetList').value];if(p){load(p.source,p.filename);$('presetStatus').textContent='Preset loaded.'}};
+$('deletePreset').onclick=()=>{const name=$('presetList').value;if(!name)return;try{const p=getPresets();delete p[name];localStorage.setItem(presetKey,JSON.stringify(p));listPresets();$('presetStatus').textContent='Preset deleted.'}catch{$('presetStatus').textContent='Storage unavailable.'}};
+
+function showChecks(items){
+ const root=$('checkResults');root.replaceChildren();
+ for(const item of items){const p=document.createElement('p');p.className='card';p.textContent=item;root.append(p)}
+}
+$('compareSource').onclick=()=>{
+ const a=baseline.split('\n'),b=$('source').value.split('\n');
+ if(a.length*b.length>250000){$('diffOutput').textContent='Source is too large for line comparison.';return}
+ const dp=Array.from({length:a.length+1},()=>new Uint32Array(b.length+1));
+ for(let i=a.length-1;i>=0;i--)for(let j=b.length-1;j>=0;j--)dp[i][j]=a[i]===b[j]?dp[i+1][j+1]+1:Math.max(dp[i+1][j],dp[i][j+1]);
+ let i=0,j=0,out=[];
+ while(i<a.length||j<b.length){
+  if(i<a.length&&j<b.length&&a[i]===b[j]){out.push('  '+a[i]);i++;j++}
+  else if(i<a.length&&(j===b.length||dp[i+1][j]>=dp[i][j+1]))out.push('- '+a[i++]);
+  else out.push('+ '+b[j++]);
+ }
+ $('diffOutput').textContent=out.join('\n');showChecks(['Comparison against the last loaded source.']);
+};
+$('checkCSS').onclick=()=>{
+ const issues=[];
+ for(const r of records){
+  if(/\[(?:rnd\w+)_/.test(r.val)||r.prop.startsWith('--'))continue;
+  if(!CSS.supports(r.prop,r.val))issues.push(r.context+' · '+r.prop+': '+r.val+' is not supported by this browser.');
+ }
+ mapStyles($('source').value,css=>{
+  const sheet=new CSSStyleSheet();
+  try{sheet.replaceSync(css);if(css.trim()&&!sheet.cssRules.length)issues.push('No valid CSS rules were parsed in a style block.')}
+  catch{issues.push('A CSS block could not be parsed.')}
+  return css;
+ });
+ showChecks(issues.length?issues.slice(0,100):['No unsupported declaration values found by the browser check.']);
+};
+$('checkEmail').onclick=()=>{
+ const s=$('source').value,issues=[];
+ const checks=[[/\bdisplay\s*:\s*(flex|grid)/i,'Flexbox and Grid support varies in email clients.'],[/\bposition\s*:\s*(absolute|fixed|sticky)/i,'Positioning support varies in email clients.'],[/\bvar\s*\(/i,'CSS custom properties have limited email support.'],[/@media\b/i,'Media queries may be ignored by some clients.'],[/\bbackground-image\s*:/i,'Background images may need client-specific fallbacks.'],[/\blinear-gradient\s*\(/i,'Gradients may need a solid background fallback.']];
+ for(const [re,message] of checks)if(re.test(s))issues.push(message);
+ if(/<html\b/i.test(s)&&!/<meta\b[^>]*viewport/i.test(s))issues.push('No viewport meta tag found.');
+ showChecks(issues.length?issues:['No common compatibility flags found. Test in your target email clients.']);
+};
+document.addEventListener('studio-refresh',updateAdvanced);
+updateAdvanced();listPresets();
+
 </script>
 </body>
 </html>
