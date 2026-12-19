@@ -163,21 +163,22 @@ input[type=checkbox]{accent-color:#5446c8}
 <p id="builderMetrics" class="badge" style="display:inline-block;margin-top:8px"></p>
 <hr style="border:0;border-top:1px solid var(--line);margin:18px 0">
 <h2>AI Builder</h2>
-<p class="muted">Generate a tailored email stylesheet with the local AI server.</p>
+<p class="muted">Generate a tailored email stylesheet with the AI provider you choose.</p>
 <div class="builder-grid">
 <label>AI provider <select id="aiProvider"><option value="gemini">Google Gemini</option><option value="openai">OpenAI</option></select></label>
 </div>
+<div id="openaiSettings" hidden><label>OpenAI API key <input id="openaiKey" type="password" autocomplete="off" spellcheck="false" placeholder="Enter OpenAI API key"></label></div>
 <div id="geminiSettings">
 <label style="display:block;margin-top:10px">Gemini API key <input id="geminiKey" type="password" autocomplete="off" spellcheck="false" placeholder="Enter Gemini API key" style="display:block;width:100%;max-width:480px"></label>
 <div class="row" style="margin-top:8px"><button id="connectGemini">Connect Gemini</button><label><input id="autoFallback" type="checkbox" checked> Automatic model fallback</label></div>
 <label style="display:block;margin-top:8px">Preferred model <select id="geminiModel" disabled><option value="">Auto select</option></select></label>
-<p id="modelStatus" class="foot" role="status">Key stays in this tab and is sent to the local server for Gemini requests.</p>
+<p id="modelStatus" class="foot" role="status">Your key is sent to this app’s server and Google for requests. It is not saved in the browser.</p>
 <ol id="modelList"></ol>
 </div>
 <label style="display:block;margin-top:10px">Design brief
 <textarea id="aiBrief" rows="3" placeholder="A clean product newsletter with a prominent call to action" style="display:block;width:100%;margin-top:5px;border:1px solid var(--line);border-radius:8px;padding:10px"></textarea></label>
 <div class="row" style="margin-top:10px"><button id="aiGenerate" class="primary">Generate with AI</button><span class="muted">Uses your API account and may incur costs.</span></div>
-<p id="aiStatus" class="foot" role="status">Start the local server to enable AI generation.</p>
+<p id="aiStatus" class="foot" role="status">Enter your provider key to generate CSS. API usage may incur costs.</p>
 </div></details>
 <details class="panel" style="margin-top:16px">
 <summary><span class="toolicon">#</span> Random tags <span class="badge">8 formats</span></summary>
@@ -994,21 +995,21 @@ $('previewHead').onclick=()=>{
  frame.srcdoc=head+'\n<body><table role="presentation" class="container" align="center" cellpadding="0" cellspacing="0"><tr><td class="content-padding"><h1>Newsletter preview</h1><p>Sample campaign content with a responsive layout.</p><a class="buttonstyles">Call to action</a></td></tr></table></body></html>';
  frame.hidden=false;
 };
-const localAI=()=>['localhost','127.0.0.1'].includes(location.hostname)&&location.port==='4174';
+const hostedAI=true; const localAI=()=>hostedAI||(['localhost','127.0.0.1'].includes(location.hostname)&&location.port==='4174');
 let connectedGeminiKey='';
 function resetGemini(){
  connectedGeminiKey='';$('geminiModel').replaceChildren(new Option('Auto select',''));$('geminiModel').disabled=true;
  $('modelList').replaceChildren();$('modelStatus').textContent='Connect Gemini to list available models.';
 }
 $('geminiKey').oninput=resetGemini;
-$('aiProvider').onchange=()=>{$('geminiSettings').hidden=$('aiProvider').value!=='gemini'};
+$('aiProvider').onchange=()=>{$('geminiSettings').hidden=$('aiProvider').value!=='gemini';$('openaiSettings').hidden=$('aiProvider').value!=='openai'};
 $('connectGemini').onclick=async()=>{
  const key=$('geminiKey').value.trim(),status=$('modelStatus');
  if(!localAI()){status.textContent='Open the local server at http://127.0.0.1:4174 first.';return}
  if(!/^[A-Za-z0-9_-]{20,200}$/.test(key)){status.textContent='Enter a valid Gemini API key.';return}
  resetGemini();$('connectGemini').disabled=true;status.textContent='Connecting to Gemini…';
  try{
-  const r=await fetch('/api/gemini/models',{method:'POST',headers:{'Content-Type':'application/json','X-Gemini-Key':key},body:'{}'});
+  const r=await fetch('/api/generate?route=models',{method:'POST',headers:{'Content-Type':'application/json','X-Gemini-Key':key},body:'{}'});
   const data=await r.json();if(!r.ok)throw Error(data.error||'Connection failed.');
   if(!data.models?.length)throw Error('No compatible text models found.');
   if($('geminiKey').value.trim()!==key)throw Error('Key changed. Connect again.');
@@ -1023,7 +1024,8 @@ $('aiGenerate').onclick=async()=>{
  if(!localAI()){
   status.textContent='AI requires the local server. Start server.mjs and open http://127.0.0.1:4174.';return;
  }
- const provider=$('aiProvider').value,key=$('geminiKey').value.trim();
+ const provider=$('aiProvider').value,key=$('geminiKey').value.trim(),openaiKey=$('openaiKey').value.trim();
+ if(provider==='openai'&&!/^[A-Za-z0-9_-]{20,200}$/.test(openaiKey)){status.textContent='Enter a valid OpenAI API key.';return}
  if(provider==='gemini'&&(!connectedGeminiKey||connectedGeminiKey!==key)){status.textContent='Connect Gemini first.';return}
  const brief=$('aiBrief').value.trim();
  if(!brief){status.textContent='Enter a design brief first.';return}
@@ -1031,6 +1033,7 @@ $('aiGenerate').onclick=async()=>{
  try{
   const headers={'Content-Type':'application/json'};
   if(provider==='gemini')headers['X-Gemini-Key']=key;
+  if(provider==='openai')headers['X-OpenAI-Key']=openaiKey;
   const response=await fetch('/api/generate',{method:'POST',headers,body:JSON.stringify({
    provider,model:$('geminiModel').value,fallback:$('autoFallback').checked,
    brief,width:Number($('builderWidth').value),font:$('builderFont').value,size:Number($('builderSize').value),
@@ -1042,7 +1045,7 @@ $('aiGenerate').onclick=async()=>{
   if(typeof data.css!=='string'||!data.css.trim()||/<\/?style\b|@import\b/i.test(data.css))throw Error('Invalid CSS response.');
   $('builderOutput').value=buildEmailHead(data.css);
   $('builderFrame').hidden=true;status.textContent='AI head generated'+(data.model?' with '+data.model:'')+'. Review the preview before loading it.';
- }catch(e){status.textContent=e.message||'Could not reach the local server.'}
+ }catch(e){status.textContent=e.message||'Could not reach the AI service.'}
  finally{button.disabled=false}
 };
 generateBuilder();
