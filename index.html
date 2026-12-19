@@ -43,6 +43,10 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .random-options{margin-top:9px;border-top:1px solid var(--line);padding-top:7px}
 .random-options>summary{cursor:pointer;color:#5446c8;font-size:12px;font-weight:600}
 .random-options .row{gap:6px}
+.builder-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:12px;margin-top:14px}
+.builder-grid label{font-size:12px;color:var(--muted);font-weight:600}
+.builder-grid input,.builder-grid select{display:block;width:100%;margin-top:4px;min-height:38px}
+.builder-grid input[type=color]{padding:3px}
 .panelhead h2::before{content:"";display:inline-block;width:8px;height:8px;border-radius:3px;background:#7769dd;margin-right:9px;vertical-align:2px}
 .controls{max-height:65vh;scrollbar-gutter:stable}
 .filter{background:#f8f9fc}
@@ -121,6 +125,57 @@ input[type=checkbox]{accent-color:#5446c8}
 <p class="foot">Checks are advisory. Test final messages in your target email clients.</p>
 <div id="checkResults" role="status"></div>
 <pre id="diffOutput" style="white-space:pre-wrap;overflow-wrap:anywhere;max-height:350px;overflow:auto"></pre>
+</div></details>
+<details class="panel" id="builderPanel">
+<summary><span class="toolicon">&lt;/&gt;</span> CSS Email Builder <span class="badge">Report presets</span></summary>
+<div class="panelbody">
+<p class="muted">Build a complete email head using frequently observed properties from the two CSS samples.</p>
+<div class="builder-grid">
+<label>Layout width <input id="builderWidth" type="number" min="320" max="900" value="600"></label>
+<label>Body font size <input id="builderSize" type="number" min="10" max="32" value="16"></label>
+<label>Content padding <input id="builderPadding" type="number" min="0" max="60" value="16"></label>
+<label>Text color <input id="builderText" type="color" value="#222222"></label>
+<label>Accent color <input id="builderAccent" type="color" value="#245ce0"></label>
+<label>Font stack <select id="builderFont"><option value="Arial, Helvetica, sans-serif">Arial / Helvetica</option><option value="Georgia, 'Times New Roman', serif">Georgia</option><option value="Verdana, Geneva, sans-serif">Verdana</option></select></label>
+<label>Mobile breakpoint <select id="builderBreakpoint"><option value="480">480px</option><option value="640">640px</option><option value="768">768px</option></select></label>
+<label>Line height <select id="builderLine"><option>150%</option><option>140%</option><option>160%</option><option>normal</option></select></label>
+<label>Style blocks <input id="builderStyleCount" type="number" min="1" max="12" value="1"></label>
+<label>Meta tags <input id="builderMetaCount" type="number" min="2" max="6" value="2"></label>
+</div>
+<label style="display:block;margin-top:12px">Stylesheet links · one URL per line
+<textarea id="builderLinks" rows="3" placeholder="https://example.com/email.css" style="display:block;width:100%;margin-top:5px;border:1px solid var(--line);border-radius:8px;padding:10px"></textarea></label>
+<label style="display:block;margin-top:8px">Page description for optional meta tags <input id="builderDescription" placeholder="Newsletter campaign"></label>
+<div class="row" style="margin-top:14px">
+<label><input id="builderResponsive" type="checkbox" checked> Responsive rules</label>
+<label><input id="builderOutlook" type="checkbox" checked> Outlook font fallback</label>
+<label><input id="builderRandom" type="checkbox"> Randomize design values</label>
+</div>
+<div class="row" style="margin-top:14px">
+<button id="buildHead" class="primary">Generate head</button>
+<button id="useHead">Load into source</button>
+<button id="previewHead">Preview sample</button>
+</div>
+<textarea id="builderOutput" class="editor" style="height:240px;min-height:160px;margin-top:12px;border-radius:10px" readonly aria-label="Generated email head"></textarea>
+<iframe id="builderFrame" title="Generated email sample" sandbox="" hidden style="width:100%;height:350px;border:1px solid var(--line);border-radius:10px;margin-top:12px;background:white"></iframe>
+<p id="builderStatus" class="foot" role="status"></p>
+<p id="builderMetrics" class="badge" style="display:inline-block;margin-top:8px"></p>
+<hr style="border:0;border-top:1px solid var(--line);margin:18px 0">
+<h2>AI Builder</h2>
+<p class="muted">Generate a tailored email stylesheet with the local AI server.</p>
+<div class="builder-grid">
+<label>AI provider <select id="aiProvider"><option value="gemini">Google Gemini</option><option value="openai">OpenAI</option></select></label>
+</div>
+<div id="geminiSettings">
+<label style="display:block;margin-top:10px">Gemini API key <input id="geminiKey" type="password" autocomplete="off" spellcheck="false" placeholder="Enter Gemini API key" style="display:block;width:100%;max-width:480px"></label>
+<div class="row" style="margin-top:8px"><button id="connectGemini">Connect Gemini</button><label><input id="autoFallback" type="checkbox" checked> Automatic model fallback</label></div>
+<label style="display:block;margin-top:8px">Preferred model <select id="geminiModel" disabled><option value="">Auto select</option></select></label>
+<p id="modelStatus" class="foot" role="status">Key stays in this tab and is sent to the local server for Gemini requests.</p>
+<ol id="modelList"></ol>
+</div>
+<label style="display:block;margin-top:10px">Design brief
+<textarea id="aiBrief" rows="3" placeholder="A clean product newsletter with a prominent call to action" style="display:block;width:100%;margin-top:5px;border:1px solid var(--line);border-radius:8px;padding:10px"></textarea></label>
+<div class="row" style="margin-top:10px"><button id="aiGenerate" class="primary">Generate with AI</button><span class="muted">Uses your API account and may incur costs.</span></div>
+<p id="aiStatus" class="foot" role="status">Start the local server to enable AI generation.</p>
 </div></details>
 <details class="panel" style="margin-top:16px">
 <summary><span class="toolicon">#</span> Random tags <span class="badge">8 formats</span></summary>
@@ -681,6 +736,196 @@ $('checkEmail').onclick=()=>{
 };
 document.addEventListener('studio-refresh',updateAdvanced);
 updateAdvanced();listPresets();
+
+</script>
+<script>
+// Email head builder based on the observed stylesheet property frequencies.
+function splitTopRules(css){
+ const rules=[];let start=0,depth=0,quote='',comment=false,paren=0;
+ for(let i=0;i<css.length;i++){
+  const c=css[i],n=css[i+1];
+  if(comment){if(c==='*'&&n==='/'){comment=false;i++}continue}
+  if(quote){if(c==='\\'){i++;continue}if(c===quote)quote='';continue}
+  if(c==='/'&&n==='*'){comment=true;i++;continue}
+  if(c==='"'||c==="'"){quote=c;continue}
+  if(c==='\\'){i++;continue}
+  if(c==='('||c==='[')paren++;
+  if(c===')'||c===']')paren=Math.max(0,paren-1);
+  if(paren)continue;
+  if(c==='{')depth++;
+  if(c==='}')depth=Math.max(0,depth-1);
+  if(depth===0&&(c==='}'||c===';')){const rule=css.slice(start,i+1).trim();if(rule)rules.push(rule);start=i+1}
+ }
+ if(css.slice(start).trim())rules.push(css.slice(start).trim());
+ return rules;
+}
+function buildEmailHead(aiCSS=null){
+ const number=(id,min,max,fallback)=>{
+  const v=Number($(id).value);return Number.isFinite(v)?Math.min(max,Math.max(min,Math.round(v))):fallback;
+ };
+ let width=number('builderWidth',320,900,600),size=number('builderSize',10,32,16),pad=number('builderPadding',0,60,16);
+ let line=$('builderLine').value;
+ if($('builderRandom').checked){
+  const pick=a=>a[Math.floor(Math.random()*a.length)];
+  width=pick([560,580,600,620]);size=pick([14,16,18]);pad=pick([12,16,20,24]);line=pick(['140%','150%','160%']);
+ }
+ const font=$('builderFont').value,text=$('builderText').value,accent=$('builderAccent').value,breakpoint=$('builderBreakpoint').value;
+ const css=[
+  '<!DOCTYPE html>',
+  '<html lang="en" xmlns="http://www.w3.org/1999/xhtml">',
+  '<head>',
+  '  <meta charset="UTF-8">',
+  '  <meta name="viewport" content="width=device-width, initial-scale=1">',
+  '  <style type="text/css">',
+  '    body {',
+  '      margin: 0;',
+  '      padding: 0;',
+  '      width: 100%;',
+  '      font-family: '+font+';',
+  '      font-size: '+size+'px;',
+  '      line-height: '+line+';',
+  '      color: '+text+';',
+  '      -webkit-text-size-adjust: 100%;',
+  '      -ms-text-size-adjust: 100%;',
+  '    }',
+  '    table { border-collapse: collapse; }',
+  '    td { vertical-align: top; }',
+  '    img { border: 0; max-width: 100%; height: auto; display: block; }',
+  '    p { margin: 1em 0; font-size: '+size+'px; line-height: '+line+'; }',
+  '    a { color: '+accent+'; text-decoration: underline; }',
+  '    .container { width: '+width+'px; max-width: 100%; margin: 0 auto; }',
+  '    .content-padding { padding: '+pad+'px; }',
+  '    .centered { text-align: center; margin-left: auto; margin-right: auto; }',
+  '    .buttonstyles {',
+  '      display: inline-block;',
+  '      padding: 12px 20px;',
+  '      background-color: '+accent+';',
+  '      color: #ffffff;',
+  '      border: 1px solid '+accent+';',
+  '      border-radius: 6px;',
+  '      font-family: '+font+';',
+  '      font-size: '+size+'px;',
+  '      font-weight: 700;',
+  '      text-decoration: none;',
+  '    }'
+ ];
+ if($('builderResponsive').checked)css.push(
+  '    @media only screen and (max-width: '+breakpoint+'px) {',
+  '      .container { width: 100% !important; max-width: 100% !important; }',
+  '      .content-padding { padding: '+Math.min(pad,12)+'px !important; }',
+  '      .fluid img { width: 100% !important; height: auto !important; }',
+  '      .responsive-td { display: block !important; width: 100% !important; }',
+  '      .mobile-hidden { display: none !important; }',
+  '    }'
+ );
+ css.push('  </style>');
+ if($('builderOutlook').checked)css.push(
+  '  <!--[if mso]>',
+  '  <style type="text/css">',
+  '    body, table, td { font-family: '+font+'; font-size: '+size+'px; color: '+text+'; }',
+  '  </style>',
+  '  <![endif]-->'
+ );
+ css.push('</head>');
+ const styleCount=number('builderStyleCount',1,12,1),metaCount=number('builderMetaCount',2,6,2);
+ const escape=s=>s.replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+ const description=$('builderDescription').value.trim();
+ const optional=[
+  '  <meta name="description" content="'+escape(description||'Newsletter campaign')+'">',
+  '  <meta name="theme-color" content="'+accent+'">',
+  '  <meta name="color-scheme" content="light">',
+  '  <meta name="format-detection" content="telephone=no">'
+ ];
+ css.splice(5,0,...optional.slice(0,metaCount-2));
+ const links=[];
+ for(const line of $('builderLinks').value.split(/\r?\n/)){
+  if(!line.trim())continue;
+  try{const u=new URL(line.trim());if(u.protocol==='https:'||u.protocol==='http:')links.push('  <link rel="stylesheet" href="'+escape(u.href)+'">')}catch{}
+ }
+ css.splice(5+metaCount-2,0,...links);
+ // Split at complete top-level rules so media rules and the cascade stay intact.
+ const start=css.indexOf('  <style type="text/css">'),end=css.indexOf('  </style>');
+ const groups=[];
+ const rules=aiCSS||css.slice(start+1,end).join('\n');
+ for(const rule of splitTopRules(rules))groups.push([rule.split('\n').map(line=>aiCSS?'    '+line:line).join('\n')]);
+ const count=Math.min(styleCount,groups.length),chunks=[];
+ for(let i=0;i<count;i++){
+  const a=Math.floor(i*groups.length/count),b=Math.floor((i+1)*groups.length/count);
+  chunks.push('  <style type="text/css">',...groups.slice(a,b).flat(),'  </style>');
+ }
+ css.splice(start,end-start+1,...chunks);
+ const bytes=new TextEncoder().encode(css.join('\n')).length;
+ $('builderMetrics').textContent=count+' style · '+metaCount+' meta · '+links.length+' links · '+bytes.toLocaleString()+' bytes';
+ return css.join('\n');
+}
+function generateBuilder(){
+ const head=buildEmailHead();$('builderOutput').value=head;
+ $('builderStatus').textContent='Head generated. Load it into the source editor or preview the sample.';
+ $('builderFrame').hidden=true;return head;
+}
+$('buildHead').onclick=generateBuilder;
+$('useHead').onclick=()=>{
+ const head=$('builderOutput').value||generateBuilder();
+ commitToolSource(head,'Generated head loaded into source.');
+ $('builderStatus').textContent='Head loaded into source. Undo can restore your previous work.';
+};
+$('previewHead').onclick=()=>{
+ const head=$('builderOutput').value||generateBuilder(),frame=$('builderFrame');
+ frame.srcdoc=head+'\n<body><table role="presentation" class="container" align="center" cellpadding="0" cellspacing="0"><tr><td class="content-padding"><h1>Newsletter preview</h1><p>Sample campaign content with a responsive layout.</p><a class="buttonstyles">Call to action</a></td></tr></table></body></html>';
+ frame.hidden=false;
+};
+const localAI=()=>['localhost','127.0.0.1'].includes(location.hostname)&&location.port==='4174';
+let connectedGeminiKey='';
+function resetGemini(){
+ connectedGeminiKey='';$('geminiModel').replaceChildren(new Option('Auto select',''));$('geminiModel').disabled=true;
+ $('modelList').replaceChildren();$('modelStatus').textContent='Connect Gemini to list available models.';
+}
+$('geminiKey').oninput=resetGemini;
+$('aiProvider').onchange=()=>{$('geminiSettings').hidden=$('aiProvider').value!=='gemini'};
+$('connectGemini').onclick=async()=>{
+ const key=$('geminiKey').value.trim(),status=$('modelStatus');
+ if(!localAI()){status.textContent='Open the local server at http://127.0.0.1:4174 first.';return}
+ if(!/^[A-Za-z0-9_-]{20,200}$/.test(key)){status.textContent='Enter a valid Gemini API key.';return}
+ resetGemini();$('connectGemini').disabled=true;status.textContent='Connecting to Gemini…';
+ try{
+  const r=await fetch('/api/gemini/models',{method:'POST',headers:{'Content-Type':'application/json','X-Gemini-Key':key},body:'{}'});
+  const data=await r.json();if(!r.ok)throw Error(data.error||'Connection failed.');
+  if(!data.models?.length)throw Error('No compatible text models found.');
+  if($('geminiKey').value.trim()!==key)throw Error('Key changed. Connect again.');
+  connectedGeminiKey=key;const select=$('geminiModel');select.replaceChildren(new Option('Auto select',''));
+  for(const model of data.models){select.append(new Option(model,model));const li=document.createElement('li');li.textContent=model;$('modelList').append(li)}
+  select.disabled=false;status.textContent='Connected. '+data.models.length+' text models found in fallback order.';
+ }catch(e){status.textContent=e.message||'Could not connect.'}
+ finally{$('connectGemini').disabled=false}
+};
+$('aiGenerate').onclick=async()=>{
+ const status=$('aiStatus'),button=$('aiGenerate');
+ if(!localAI()){
+  status.textContent='AI requires the local server. Start server.mjs and open http://127.0.0.1:4174.';return;
+ }
+ const provider=$('aiProvider').value,key=$('geminiKey').value.trim();
+ if(provider==='gemini'&&(!connectedGeminiKey||connectedGeminiKey!==key)){status.textContent='Connect Gemini first.';return}
+ const brief=$('aiBrief').value.trim();
+ if(!brief){status.textContent='Enter a design brief first.';return}
+ button.disabled=true;status.textContent='Generating CSS…';
+ try{
+  const headers={'Content-Type':'application/json'};
+  if(provider==='gemini')headers['X-Gemini-Key']=key;
+  const response=await fetch('/api/generate',{method:'POST',headers,body:JSON.stringify({
+   provider,model:$('geminiModel').value,fallback:$('autoFallback').checked,
+   brief,width:Number($('builderWidth').value),font:$('builderFont').value,size:Number($('builderSize').value),
+   padding:Number($('builderPadding').value),text:$('builderText').value,accent:$('builderAccent').value,
+   breakpoint:Number($('builderBreakpoint').value),responsive:$('builderResponsive').checked
+  })});
+  const data=await response.json();
+  if(!response.ok)throw Error(data.error||'Generation failed.');
+  if(typeof data.css!=='string'||!data.css.trim()||/<\/?style\b|@import\b/i.test(data.css))throw Error('Invalid CSS response.');
+  $('builderOutput').value=buildEmailHead(data.css);
+  $('builderFrame').hidden=true;status.textContent='AI head generated'+(data.model?' with '+data.model:'')+'. Review the preview before loading it.';
+ }catch(e){status.textContent=e.message||'Could not reach the local server.'}
+ finally{button.disabled=false}
+};
+generateBuilder();
 
 </script>
 </body>
