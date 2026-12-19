@@ -139,9 +139,11 @@ input[type=checkbox]{accent-color:#5446c8}
 <label>Font stack <select id="builderFont"><option value="Arial, Helvetica, sans-serif">Arial / Helvetica</option><option value="Georgia, 'Times New Roman', serif">Georgia</option><option value="Verdana, Geneva, sans-serif">Verdana</option></select></label>
 <label>Mobile breakpoint <select id="builderBreakpoint"><option value="480">480px</option><option value="640">640px</option><option value="768">768px</option></select></label>
 <label>Line height <select id="builderLine"><option>150%</option><option>140%</option><option>160%</option><option>normal</option></select></label>
-<label>Style blocks <input id="builderStyleCount" type="number" min="1" max="12" value="1"></label>
+<label>Style blocks <input id="builderStyleCount" type="number" min="1" max="12" value="3"></label>
+<label>Stylesheet detail <select id="builderDetail"><option value="basic">Basic</option><option value="standard">Standard</option><option value="large" selected>Large</option><option value="extended">Extended</option></select></label>
 <label>Meta tags <input id="builderMetaCount" type="number" min="2" max="6" value="2"></label>
 </div>
+<p class="muted">Detail adds usable email component styles. Style blocks share the generated rules in cascade order.</p>
 <label style="display:block;margin-top:12px">Stylesheet links · one URL per line
 <textarea id="builderLinks" rows="3" placeholder="https://example.com/email.css" style="display:block;width:100%;margin-top:5px;border:1px solid var(--line);border-radius:8px;padding:10px"></textarea></label>
 <label style="display:block;margin-top:8px">Page description for optional meta tags <input id="builderDescription" placeholder="Newsletter campaign"></label>
@@ -759,6 +761,116 @@ function splitTopRules(css){
  if(css.slice(start).trim())rules.push(css.slice(start).trim());
  return rules;
 }
+// Optional component styles for layouts that use the corresponding classes.
+function emailComponentRules({width,size,pad,font,text,accent,line,responsive,breakpoint}){
+ const detail=$('builderDetail').value;
+ if(detail==='basic')return [];
+ const small=Math.max(10,size-2),large=size+6,gap=Math.max(8,pad);
+ const tiers=[
+  [
+   ['email-page','margin: 0; padding: 0; width: 100%; background-color: #f4f6f8;'],
+   ['email-shell','width: 100%; max-width: '+width+'px; margin: 0 auto; background-color: #ffffff;'],
+   ['email-header','padding: '+gap+'px; text-align: left; background-color: #ffffff;'],
+   ['email-logo','display: block; border: 0; height: auto; max-width: 180px;'],
+   ['email-preheader','display: none; font-size: 1px; line-height: 1px; max-height: 0; overflow: hidden; mso-hide: all;'],
+   ['email-hero','padding: '+gap+'px; text-align: left; font-family: '+font+'; color: '+text+';'],
+   ['email-title','margin: 0 0 12px; font-size: '+large+'px; line-height: 125%; font-weight: 700; color: '+text+';'],
+   ['email-copy','margin: 0 0 16px; font-size: '+size+'px; line-height: '+line+'; color: '+text+';'],
+   ['email-caption','margin: 8px 0 0; font-size: '+small+'px; line-height: 140%; color: #555555;'],
+   ['email-cta','display: inline-block; padding: 12px 20px; background-color: '+accent+'; border: 1px solid '+accent+'; border-radius: 6px; color: #ffffff; font-weight: 700; text-decoration: none;'],
+   ['email-footer','padding: '+gap+'px; font-size: '+small+'px; line-height: 150%; color: #555555; background-color: #f4f6f8;'],
+   ['email-footer-link','color: '+accent+'; text-decoration: underline;']
+  ],
+  [
+   ['email-section','padding: '+gap+'px; vertical-align: top;'],
+   ['email-section-title','margin: 0 0 12px; font-size: '+(size+4)+'px; line-height: 130%; font-weight: 700; color: '+text+';'],
+   ['email-eyebrow','margin: 0 0 8px; font-size: '+small+'px; font-weight: 700; color: '+accent+';'],
+   ['email-divider','border: 0; border-top: 1px solid #dce1e6; height: 1px; margin: 16px 0;'],
+   ['email-card','width: 100%; border: 1px solid #dce1e6; background-color: #ffffff;'],
+   ['email-card-body','padding: '+gap+'px; vertical-align: top; font-family: '+font+'; color: '+text+';'],
+   ['email-card-image','display: block; width: 100%; height: auto; border: 0;'],
+   ['email-price','margin: 8px 0; font-size: '+(size+2)+'px; font-weight: 700; color: '+text+';'],
+   ['email-secondary-cta','display: inline-block; padding: 11px 19px; border: 1px solid '+accent+'; color: '+accent+'; text-decoration: none; font-weight: 700;'],
+   ['email-quote','margin: 16px 0; padding: 12px; border-left: 3px solid '+accent+'; font-size: '+size+'px; line-height: '+line+';'],
+   ['email-list','margin: 0 0 16px; padding-left: 24px; font-size: '+size+'px; line-height: '+line+';'],
+   ['email-list-item','margin: 0 0 8px; color: '+text+';'],
+   ['email-social-icon','display: inline-block; width: 24px; height: 24px; border: 0;'],
+   ['email-legal','margin: 12px 0 0; font-size: '+small+'px; line-height: 150%; color: #555555;'],
+   ['email-unsubscribe','font-size: '+small+'px; color: #555555; text-decoration: underline;'],
+   ['email-spacer','font-size: 1px; line-height: '+gap+'px; height: '+gap+'px;']
+  ],
+  [
+   ['email-columns','width: 100%; border-collapse: collapse;'],
+   ['email-column','width: 50%; vertical-align: top; padding: '+Math.floor(gap/2)+'px;'],
+   ['email-banner','padding: '+(gap+4)+'px; background-color: '+accent+'; color: #ffffff; text-align: center;'],
+   ['email-banner-title','margin: 0; font-size: '+(size+4)+'px; line-height: 130%; color: #ffffff; font-weight: 700;'],
+   ['email-banner-copy','margin: 8px 0 0; font-size: '+size+'px; line-height: '+line+'; color: #ffffff;'],
+   ['email-badge','display: inline-block; padding: 4px 8px; background-color: #edf2f7; color: '+text+'; font-size: '+small+'px; font-weight: 700;'],
+   ['email-product-title','margin: 8px 0; font-size: '+(size+2)+'px; line-height: 130%; font-weight: 700; color: '+text+';'],
+   ['email-product-copy','margin: 0 0 12px; font-size: '+size+'px; line-height: '+line+'; color: '+text+';'],
+   ['email-product-link','color: '+accent+'; font-weight: 700; text-decoration: underline;'],
+   ['email-details','width: 100%; border-collapse: collapse; font-size: '+small+'px;'],
+   ['email-detail-label','padding: 8px; border-bottom: 1px solid #dce1e6; font-weight: 700; text-align: left;'],
+   ['email-detail-value','padding: 8px; border-bottom: 1px solid #dce1e6; color: '+text+';'],
+   ['email-notice','padding: '+gap+'px; background-color: #edf2f7; color: '+text+'; font-size: '+size+'px;'],
+   ['email-notice-title','margin: 0 0 8px; font-weight: 700; color: '+text+';'],
+   ['email-plain-link','color: '+accent+'; text-decoration: underline;'],
+   ['email-signature','margin: 16px 0 0; font-family: '+font+'; font-size: '+size+'px; line-height: '+line+';']
+  ]
+ ];
+ const level={standard:1,large:3,extended:3}[detail]||1;
+ const rules=tiers.slice(0,level).flat().map(([name,decl])=>'    .'+name+' { '+decl+' }');
+ if(detail==='large'||detail==='extended'){
+  const sections=[
+   ['masthead','width: 100%; border-collapse: collapse; background-color: #ffffff;'],
+   ['masthead-cell','padding: '+gap+'px; vertical-align: middle; text-align: left;'],
+   ['brand-name','font-family: '+font+'; font-size: '+large+'px; font-weight: 700; color: '+text+';'],
+   ['navigation','padding: 8px 0; text-align: center; font-size: '+small+'px;'],
+   ['navigation-link','padding: 0 8px; color: '+accent+'; text-decoration: underline;'],
+   ['hero-image','width: 100%; height: auto; display: block; border: 0;'],
+   ['hero-content','padding: '+(gap+8)+'px; background-color: #ffffff; text-align: center;'],
+   ['hero-heading','margin: 0 0 12px; font-size: '+(large+4)+'px; line-height: 120%; color: '+text+'; font-weight: 700;'],
+   ['hero-description','margin: 0 0 20px; font-size: '+size+'px; line-height: '+line+'; color: '+text+';'],
+   ['cta-cell','padding: 12px 20px; background-color: '+accent+'; border: 1px solid '+accent+'; border-radius: 6px; text-align: center;'],
+   ['cta-link','display: inline-block; font-family: '+font+'; font-size: '+size+'px; font-weight: 700; color: #ffffff; text-decoration: none;'],
+   ['cta-small','display: inline-block; padding: 8px 12px; font-size: '+small+'px; font-weight: 700; color: #ffffff; background-color: '+accent+'; text-decoration: none;'],
+   ['feature-table','width: 100%; border-collapse: collapse; background-color: #ffffff;'],
+   ['feature-icon','width: 40px; padding: 8px; vertical-align: top; border: 0;'],
+   ['feature-content','padding: 8px '+gap+'px; vertical-align: top; font-size: '+size+'px; line-height: '+line+';'],
+   ['feature-title','margin: 0 0 6px; font-size: '+(size+2)+'px; color: '+text+'; font-weight: 700;'],
+   ['feature-description','margin: 0; font-size: '+size+'px; line-height: '+line+'; color: '+text+';'],
+   ['product-table','width: 100%; border-collapse: collapse; background-color: #ffffff;'],
+   ['product-cell','padding: '+gap+'px; vertical-align: top; border-bottom: 1px solid #dce1e6;'],
+   ['product-image','display: block; width: 100%; height: auto; border: 0;'],
+   ['product-price','margin: 8px 0; font-size: '+(size+2)+'px; font-weight: 700; color: '+text+';'],
+   ['product-old-price','font-size: '+small+'px; color: #666666; text-decoration: line-through;'],
+   ['order-table','width: 100%; border-collapse: collapse; font-size: '+size+'px;'],
+   ['order-heading','padding: 10px; background-color: #edf2f7; font-weight: 700; text-align: left;'],
+   ['order-item','padding: 10px; border-bottom: 1px solid #dce1e6; vertical-align: top; color: '+text+';'],
+   ['order-total','padding: 12px 10px; border-top: 2px solid #dce1e6; font-size: '+(size+2)+'px; font-weight: 700;'],
+   ['testimonial','padding: '+gap+'px; background-color: #f4f6f8; border-left: 3px solid '+accent+';'],
+   ['testimonial-text','margin: 0 0 8px; font-size: '+size+'px; line-height: '+line+'; font-style: italic; color: '+text+';'],
+   ['testimonial-author','margin: 0; font-size: '+small+'px; font-weight: 700; color: #555555;'],
+   ['footer-table','width: 100%; border-collapse: collapse; background-color: #f4f6f8;'],
+   ['footer-cell','padding: '+gap+'px; text-align: center; vertical-align: top;'],
+   ['footer-address','margin: 8px 0; font-size: '+small+'px; line-height: 150%; color: #555555;']
+  ];
+  for(const [name,decl] of sections)rules.push('    .email-'+name+' { '+decl+' }');
+ }
+ if(detail==='extended'){
+  for(const [name,align] of [['left','left'],['center','center'],['right','right']]){
+   rules.push('    .email-align-'+name+' { text-align: '+align+'; }');
+  }
+  for(const n of [8,12,16,24,32]){
+   rules.push('    .email-space-'+n+' { padding: '+n+'px; }');
+  }
+  for(const n of [25,50,75,100]){
+   rules.push('    .email-width-'+n+' { width: '+n+'%; }');
+  }
+ }
+ if(responsive)rules.push('    @media only screen and (max-width: '+breakpoint+'px) {\n      .email-shell, .email-column { width: 100% !important; }\n      .email-column { display: block !important; }\n      .email-header, .email-section, .email-card-body { padding: '+Math.min(gap,12)+'px !important; }\n    }');
+ return rules;
+}
 function buildEmailHead(aiCSS=null){
  const number=(id,min,max,fallback)=>{
   const v=Number($(id).value);return Number.isFinite(v)?Math.min(max,Math.max(min,Math.round(v))):fallback;
@@ -847,11 +959,19 @@ function buildEmailHead(aiCSS=null){
  const start=css.indexOf('  <style type="text/css">'),end=css.indexOf('  </style>');
  const groups=[];
  const rules=aiCSS||css.slice(start+1,end).join('\n');
- for(const rule of splitTopRules(rules))groups.push([rule.split('\n').map(line=>aiCSS?'    '+line:line).join('\n')]);
+ for(const rule of splitTopRules(rules))groups.push(rule.split('\n').map(line=>aiCSS?'    '+line:line).join('\n'));
+ groups.push(...emailComponentRules({width,size,pad,font,text,accent,line,responsive:$('builderResponsive').checked,breakpoint}));
  const count=Math.min(styleCount,groups.length),chunks=[];
+ const weights=groups.map(rule=>new TextEncoder().encode(rule).length);
+ const total=weights.reduce((a,b)=>a+b,0);
+ let cursor=0,used=0;
  for(let i=0;i<count;i++){
-  const a=Math.floor(i*groups.length/count),b=Math.floor((i+1)*groups.length/count);
-  chunks.push('  <style type="text/css">',...groups.slice(a,b).flat(),'  </style>');
+  const start=cursor,remaining=count-i;
+  while(cursor<groups.length-(remaining-1)){
+   if(cursor>start&&used>=total*(i+1)/count)break;
+   used+=weights[cursor++];
+  }
+  chunks.push('  <style type="text/css">',...groups.slice(start,cursor),'  </style>');
  }
  css.splice(start,end-start+1,...chunks);
  const bytes=new TextEncoder().encode(css.join('\n')).length;
