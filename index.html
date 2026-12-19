@@ -1,0 +1,441 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CSS Studio</title>
+<style>
+*{box-sizing:border-box} :root{color-scheme:dark;--bg:#10141d;--panel:#191f2b;--line:#303949;--muted:#9caac0;--ink:#edf2fa;--accent:#78a8ff}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 system-ui,Segoe UI,sans-serif}header{padding:22px 28px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:14px} .mark{background:#376be3;border-radius:12px;padding:10px 13px;font:bold 19px monospace}h1,h2,p{margin:0}h1{font-size:24px;letter-spacing:-1px}h2{font-size:16px}.muted,small{color:var(--muted)}main{max-width:1500px;margin:auto;padding:24px 28px}.toolbar,.row{display:flex;align-items:center;gap:9px;flex-wrap:wrap}.toolbar{margin-bottom:16px}.spacer{flex:1}button,input,select,textarea{font:inherit;color:inherit}button,select,input{border:1px solid var(--line);border-radius:8px;background:#202838;padding:8px 12px}button{cursor:pointer}button:hover{border-color:var(--accent)}button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}.primary{background:#376be3;border-color:#376be3;color:white}.layout{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(310px,.8fr);gap:16px;align-items:start}.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden}.panelhead{padding:15px 17px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:8px}.panelbody{padding:16px}.editor{width:100%;height:58vh;min-height:300px;resize:vertical;border:0;background:#111722;color:#c6d9ff;padding:18px;font:13px/1.65 Consolas,monospace;tab-size:2;display:block;white-space:pre;overflow:auto}.controls{max-height:70vh;overflow:auto}.card{background:#202838;border:1px solid var(--line);border-radius:10px;padding:12px;margin:0 0 10px}.card label{font:600 13px Consolas,monospace;color:#b7ceff}.card input[type=text]{width:100%;font:13px Consolas,monospace;margin-top:7px}.badge{font-size:11px;border-radius:20px;background:#303d53;padding:3px 8px;color:#c5d7f5}.swatch{width:24px;height:24px;padding:1px;border:0;cursor:pointer}.status{padding:10px 16px;border-top:1px solid var(--line);color:var(--muted);font-size:12px}.notice{color:#ffca7b}.filter{width:100%;margin-bottom:12px}.foot{margin-top:16px;color:var(--muted);font-size:12px}.empty{padding:16px;color:var(--muted)}@media(max-width:800px){.layout{grid-template-columns:1fr}main{padding:16px}header{padding:16px}.controls{max-height:none}.editor{height:38vh}}
+/* Workspace theme */
+:root{color-scheme:light;--bg:#f5f6fa;--panel:#fff;--line:#e1e5ee;--muted:#637087;--ink:#1b2740;--accent:#5446c8;--soft:#eeecff}
+body{font:14px/1.55 "Segoe UI",system-ui,sans-serif;background:var(--bg);color:var(--ink)}
+header{background:#fff;padding:15px max(28px,calc((100vw - 1440px)/2));gap:12px;position:sticky;top:0;z-index:5;box-shadow:0 1px 4px #1b274009}
+.mark{background:linear-gradient(135deg,#6554dd,#39319f);color:white;border-radius:11px;box-shadow:0 3px 8px #5446c833;padding:10px 12px}
+header h1{font-size:19px;letter-spacing:-.7px;line-height:1.25}
+header .muted{font-size:12px}
+.headerpill{border:1px solid #d5e9dd;background:#f0f9f3;color:#267148;border-radius:30px;padding:5px 11px;font-size:12px;font-weight:600}
+main{max-width:1500px;padding:30px 28px 48px}
+.intro{margin-bottom:22px}.eyebrow{font-size:11px;text-transform:uppercase;letter-spacing:1.7px;font-weight:700;color:var(--accent);margin-bottom:5px}
+.intro h2{font-size:clamp(27px,3vw,39px);letter-spacing:-1.7px;line-height:1.2;font-weight:700}
+.intro p{color:var(--muted);margin-top:5px;font-size:15px}
+button,select,input{background:#fff;color:var(--ink);border:1px solid #d8ddea;border-radius:8px;padding:8px 12px}
+button{font-weight:600;transition:background .15s,border-color .15s,box-shadow .15s}
+button:hover{background:#f2f0ff;border-color:#aaa2ea}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid #7565e7;outline-offset:2px}
+.primary{background:#5446c8;color:#fff;border-color:#5446c8;box-shadow:0 2px 5px #5446c82a}
+.primary:hover{background:#4435b5;border-color:#4435b5}
+.toolbar{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px;box-shadow:0 2px 5px #1b274006;margin-bottom:18px}
+.layout{grid-template-columns:minmax(0,1.3fr) minmax(340px,.7fr);gap:18px}
+.panel{border-radius:14px;box-shadow:0 3px 12px #26365309;background:#fff}
+.panelhead{padding:15px 18px;background:#fff;min-height:57px}
+.panelhead h2,.panelbody h2{font-size:16px;letter-spacing:-.35px;font-weight:700}
+.panelbody{padding:18px}
+.editor{background:#182133;color:#dce7ff;caret-color:#fff;font:13px/1.7 Consolas,"Cascadia Code",monospace;padding:20px;border-radius:0}
+.status{background:#f8f9fc;font-size:12px}
+.badge{background:var(--soft);color:#493bb3;font-weight:600;border-radius:20px;padding:4px 9px}
+.card{background:#f9f9fd;border:1px solid #e1e3ef;border-radius:11px;padding:13px;margin-bottom:10px}
+.card label{color:#39328b;font:600 13px Consolas,monospace}
+.card input[type=text]{background:#fff;color:var(--ink)}
+.card .row button,.card .row select{font-size:12px;padding:5px 8px}
+.card .row small{color:#5446c8;font-family:Consolas,monospace;overflow-wrap:anywhere}
+.random-options{margin-top:9px;border-top:1px solid var(--line);padding-top:7px}
+.random-options>summary{cursor:pointer;color:#5446c8;font-size:12px;font-weight:600}
+.random-options .row{gap:6px}
+.panelhead h2::before{content:"";display:inline-block;width:8px;height:8px;border-radius:3px;background:#7769dd;margin-right:9px;vertical-align:2px}
+.controls{max-height:65vh;scrollbar-gutter:stable}
+.filter{background:#f8f9fc}
+details.panel{margin-top:16px}
+details.panel>summary{cursor:pointer;list-style:none;padding:17px 18px;font-weight:700;display:flex;align-items:center;gap:10px}
+details.panel>summary::-webkit-details-marker{display:none}
+details.panel>summary::after{content:"+";margin-left:auto;color:var(--accent);font-size:20px;line-height:1}
+details.panel[open]>summary::after{content:"−"}
+details.panel[open]>summary{border-bottom:1px solid var(--line)}
+.toolicon{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:8px;background:var(--soft);color:var(--accent);font:600 15px Consolas,monospace}
+.foot{font-size:12px;color:var(--muted)}
+input[type=checkbox]{accent-color:#5446c8}
+[hidden]{display:none!important}
+@media(max-width:800px){main{padding:18px 14px 32px}header{padding:12px 14px}.layout{grid-template-columns:1fr}.controls{max-height:55vh}.toolbar .spacer{display:none}.headerpill{font-size:10px}.intro h2{letter-spacing:-1px}}
+</style>
+</head>
+<body>
+<header><div class="mark">&lt;/&gt;</div><div><h1>CSS Studio</h1><p class="muted">Email Marketing Workspace</p></div><span class="spacer"></span><span class="headerpill">● Local workspace</span></header>
+<main>
+<div class="intro"><div class="eyebrow">Campaign tools</div><h2>Template workspace</h2><p>Edit styles, configure random tags and prepare newsletter variations.</p></div>
+<div class="toolbar"><button id="sample">Load example</button><button id="open">Open CSS / HTML</button><input id="file" type="file" accept=".css,.html,.htm,.txt" hidden><button id="undo">Undo</button><button id="redo">Redo</button><span class="spacer"></span><button id="copy">Copy code</button><button class="primary" id="save">Download</button></div>
+<details class="panel" style="margin-bottom:16px">
+<summary><span class="toolicon">&lt;H&gt;</span> HTML head tools <span class="badge">Variations</span></summary>
+<div class="panelbody">
+<div class="row"><h2>HTML head tools</h2><span class="spacer"></span><button id="shuffleHead">Reorder head blocks</button></div>
+<p class="muted" style="margin-top:6px">Move complete style and meta blocks within the head. Style order and important head elements are preserved.</p>
+<p id="headStatus" class="muted" role="status"></p>
+<div class="row" style="margin-top:12px">
+<label for="variantCount">Variations</label><input id="variantCount" type="number" min="1" max="100" value="3" style="width:80px">
+<label><input id="keepOrder" type="checkbox" checked> Preserve stylesheet order</label>
+<button id="makeVariants" class="primary">Generate variations</button>
+</div>
+<div id="variantTools" hidden style="margin-top:12px">
+<div class="row"><select id="variantSelect" aria-label="Variation"></select><button id="applyVariant">Apply to source</button><button id="downloadVariants">Download ZIP</button></div>
+<textarea id="variantPreview" class="editor" style="height:230px;min-height:140px;margin-top:10px" readonly aria-label="Variation preview"></textarea>
+</div>
+</div></details>
+<div class="layout">
+<section class="panel"><div class="panelhead"><h2>Source code</h2><span class="spacer"></span><span class="badge" id="mode">CSS</span></div><textarea class="editor" id="source" spellcheck="false" aria-label="CSS or HTML source"></textarea><div class="status" id="status" role="status"></div></section>
+<section class="panel"><div class="panelhead"><h2>Property controls</h2><span class="spacer"></span><span class="badge" id="count">0</span></div><div class="panelbody"><input class="filter" id="filter" placeholder="Filter properties or selectors" aria-label="Filter controls"><select id="scope" style="width:100%;margin-bottom:12px" aria-label="Editing scope"><option value="all">All occurrences of property</option><option value="rule">Per selector and media context</option></select><div class="controls" id="controls"></div></div></section>
+</div>
+<details class="panel" style="margin-top:16px">
+<summary><span class="toolicon">#</span> Random tags <span class="badge">8 formats</span></summary>
+<div class="panelbody">
+<p class="muted" style="margin-bottom:12px">Choose a format and length. Insert a tag at the source cursor, then generate all tags when ready.</p>
+<div class="row">
+<select id="randomType" aria-label="Random format">
+<option value="rndn">Numbers · 0–9</option>
+<option value="rnda">Letters + numbers · A–Z a–z 0–9</option>
+<option value="rndl">Lowercase · a–z</option>
+<option value="rndu">Uppercase · A–Z</option>
+<option value="rnds">Symbols · !@#$%…</option>
+<option value="rndlu">Letters · A–Z a–z</option>
+<option value="rndln">Lowercase + numbers</option>
+<option value="rndun">Uppercase + numbers</option>
+</select>
+<input id="randomLength" type="number" min="1" max="10000" step="1" value="10" aria-label="Random length" style="width:95px">
+<span class="badge" id="tagPreview">[rndn_10]</span>
+<button id="insertTag">Insert tag</button>
+<button id="generateTags" class="primary">Generate all tags</button>
+</div>
+<p class="foot">Each tag occurrence is generated independently. Symbols may need escaping in CSS identifiers or quoted strings.</p>
+<p id="randomStatus" class="muted" role="status"></p>
+<h2 style="margin-top:16px">Random tag lengths</h2>
+<p class="muted">Detected tags in your source. Edit the length to replace N or the existing number while keeping the tag.</p>
+<div id="tagControls" class="controls" style="margin-top:12px"></div>
+</div></details>
+<p class="foot">Changes stay in this tab. Controls replace matching declarations while preserving !important. In HTML, only CSS inside style tags is edited. Download your work before closing.</p>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const sample=`<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+body { margin: 0; font-family: Arial, Helvetica, sans-serif; color: #808080; }
+.container { width: 600px; background-color: #ffffff; }
+.buttonstyles {
+  color: #ffffff;
+  background-color: #245ce0;
+  border: 1px solid #245ce0;
+  border-radius: 6px;
+  padding: 12px 20px;
+  font-size: 16px;
+}
+@media only screen and (max-width: 480px) {
+  .container { width: 100% !important; }
+  h1 { font-size: 22px !important; }
+}
+</style>
+</head>
+<body><table class="container"><tr><td>Hello newsletter</td></tr></table></body>
+</html>`;
+let history=[],pos=-1,records=[],filename='newsletter.html', timer;
+// Scan CSS without changing its formatting. Strings, comments and function
+// arguments are skipped so punctuation inside them cannot split declarations.
+function scanCSS(css,offset,out){
+ let start=0,stack=[],quote='',comment=false,depth=0;
+ function declaration(end){
+  if(!stack.length)return;
+  const raw=css.slice(start,end);
+  const m=raw.match(/^((?:\s|\/\*[\s\S]*?\*\/)*)([-\w]+)(\s*:\s*)([\s\S]*?)\s*$/);
+  if(!m)return;
+  let val=m[4], imp=val.match(/\s*!important\s*$/i);
+  if(imp)val=val.slice(0,imp.index).trimEnd();
+  if(!val)return;
+  let a=offset+start+m[1].length+m[2].length+m[3].length;
+  out.push({prop:m[2].startsWith('--')?m[2]:m[2].toLowerCase(),val,a,b:a+val.length,context:stack.join(' → ')});
+ }
+ for(let i=0;i<css.length;i++){
+  let c=css[i],n=css[i+1];
+  if(comment){if(c==='*'&&n==='/'){comment=false;i++;}continue}
+  if(quote){if(c==='\\'){i++;continue}if(c===quote)quote='';continue}
+  if(c==='/'&&n==='*'){comment=true;i++;continue}
+  if(c==='"'||c==="'"){quote=c;continue}
+  if(c==='\\'){i++;continue}
+  if(c==='('||c==='['){depth++;continue}
+  if(c===')'||c===']'){depth=Math.max(0,depth-1);continue}
+  if(depth)continue;
+  if(c==='{'){stack.push(css.slice(start,i).replace(/\/\*[\s\S]*?\*\//g,'').trim()||'(block)');start=i+1}
+  else if(c===';'){declaration(i);start=i+1}
+  else if(c==='}'){declaration(i);stack.pop();start=i+1}
+ }
+}
+function parse(){
+ const s=$('source').value,out=[],html=/<(?:!doctype|html|head|body|style)\b/i.test(s);
+ $('mode').textContent=html?'HTML':'CSS';
+ if(html){const re=/<style\b[^>]*>([\s\S]*?)<\/style\s*>/gi;let m;while((m=re.exec(s))){scanCSS(m[1],m.index+m[0].indexOf('>')+1,out)}}
+ else scanCSS(s,0,out);
+ return out;
+}
+function snapshot(){
+ const s=$('source').value;if(history[pos]===s)return;
+ history=history.slice(0,pos+1);history.push(s);if(history.length>100)history.shift();pos=history.length-1;buttons();
+}
+function buttons(){$('undo').disabled=pos<=0;$('redo').disabled=pos>=history.length-1}
+function refresh(){
+ records=parse();let groups=new Map(),per=$('scope').value==='rule';
+ refreshTagControls();
+ for(const r of records){let key=r.prop+(per?'\n'+r.context:'');if(!groups.has(key))groups.set(key,[]);groups.get(key).push(r)}
+ $('count').textContent=groups.size;
+ const root=$('controls');root.replaceChildren();let query=$('filter').value.toLowerCase();
+ for(const [key,rs] of groups){
+  if(!(key+' '+rs.map(r=>r.context).join(' ')).toLowerCase().includes(query))continue;
+  const card=document.createElement('div');card.className='card';
+  const row=document.createElement('div');row.className='row';
+  const label=document.createElement('label');label.textContent=rs[0].prop;
+  const badge=document.createElement('span');badge.className='badge';badge.textContent=rs.length+' use'+(rs.length===1?'':'s');
+  row.append(label,badge);card.append(row);
+  if(per){const context=document.createElement('small');context.textContent=rs[0].context;card.append(context)}
+  const input=document.createElement('input');input.type='text';input.value=rs[0].val;input.setAttribute('aria-label',rs[0].prop+' value');
+  const mixed=rs.some(r=>r.val!==rs[0].val);
+  if(mixed){input.value='';input.placeholder='Multiple values — enter replacement'}
+  const apply=value=>{
+   if(!value.trim()||/[{};]/.test(value)){input.setCustomValidity('Enter a CSS value without braces or semicolons.');input.reportValidity();return}
+   input.setCustomValidity('');
+   let s=$('source').value;
+   for(const r of [...rs].sort((a,b)=>b.a-a.a))s=s.slice(0,r.a)+value.trim()+s.slice(r.b);
+   $('source').value=s;snapshot();refresh();$('status').textContent='Updated '+rs[0].prop+' · '+rs.length+' declarations';
+  };
+  input.addEventListener('change',()=>{if(input.value!==''&&input.value!==rs[0].val||mixed&&input.value!=='')apply(input.value)});
+  input.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();input.blur()}});
+  if(/^#[\da-f]{6}$/i.test(rs[0].val)&&!mixed){
+   const picker=document.createElement('input');picker.type='color';picker.className='swatch';picker.value=rs[0].val;picker.setAttribute('aria-label',rs[0].prop+' color');row.append(picker);
+   picker.addEventListener('change',()=>apply(picker.value));
+  }
+  card.append(input);root.append(card);
+  // Offer a random tag for every property without changing the source until applied.
+  const suggestion=document.createElement('div');suggestion.className='row';suggestion.style.marginTop='10px';
+  const sampleValue=rs[0].val;
+  const hex=sampleValue.match(/#([\da-f]{3}|[\da-f]{6}|[\da-f]{8}|[\da-f]{4})\b/i);
+  const number=sampleValue.match(/-?\d+(?:\.\d+)?/);
+  const existing=[...sampleValue.matchAll(tagPattern)][0];
+  const defaultType=existing?existing[1]:(hex||number?'rndn':'rndlu');
+  const select=document.createElement('select');select.setAttribute('aria-label',rs[0].prop+' random type');
+  for(const type of Object.keys(alphabets)){const opt=document.createElement('option');opt.value=type;opt.textContent=type;select.append(opt)}
+  select.value=defaultType;
+  const length=document.createElement('input');length.type='number';length.min='1';length.max='10000';length.step='1';length.style.width='76px';
+  length.value=existing&&existing[2]!=='N'?existing[2]:hex?hex[1].length:number?number[0].replace(/\D/g,'').length:6;
+  length.setAttribute('aria-label',rs[0].prop+' random length');
+  const preview=document.createElement('small');
+  const show=()=>{preview.textContent='['+select.value+'_'+(length.value||'N')+']'};
+  select.onchange=show;length.oninput=()=>{length.setCustomValidity('');show()};show();
+  const insert=document.createElement('button');insert.textContent='Apply random tag';
+  insert.onclick=()=>{
+   const n=Number(length.value);
+   if(!Number.isInteger(n)||n<1||n>10000){length.setCustomValidity('Enter an integer from 1 to 10000.');length.reportValidity();return}
+   const tag='['+select.value+'_'+n+']';let source=$('source').value;
+   for(const r of [...rs].sort((a,b)=>b.a-a.a)){
+    let value=r.val;
+    const tagMatch=[...value.matchAll(tagPattern)][0];
+    const color=value.match(/#([\da-f]{3}|[\da-f]{6}|[\da-f]{8}|[\da-f]{4})\b/i);
+    const num=value.match(/-?\d+(?:\.\d+)?/);
+    if(tagMatch)value=value.slice(0,tagMatch.index)+tag+value.slice(tagMatch.index+tagMatch[0].length);
+    else if(color)value=value.slice(0,color.index+1)+tag+value.slice(color.index+color[0].length);
+    else if(num)value=value.slice(0,num.index)+tag+value.slice(num.index+num[0].length);
+    else value=tag;
+    source=source.slice(0,r.a)+value+source.slice(r.b);
+   }
+   $('source').value=source;snapshot();refresh();$('randomStatus').textContent='Random tag applied to '+rs[0].prop+'.';
+  };
+  suggestion.append(select,length,preview,insert);
+  const options=document.createElement('details');options.className='random-options';
+  const heading=document.createElement('summary');heading.textContent='Random tag settings';
+  options.append(heading,suggestion);card.append(options);
+  const found=[...new Set(rs.flatMap(r=>[...r.val.matchAll(tagPattern)].map(m=>m[1])))];
+  for(const type of found){
+   const line=document.createElement('div');line.className='row';line.style.marginTop='8px';
+   const length=document.createElement('input');length.type='number';length.min='1';length.max='10000';length.step='1';length.style.width='88px';
+   const current=rs.flatMap(r=>[...r.val.matchAll(tagPattern)]).find(m=>m[1]===type);
+   length.value=current&&current[2]!=='N'?current[2]:'';
+   length.placeholder='N';length.setAttribute('aria-label',rs[0].prop+' '+type+' length');
+   const action=document.createElement('button');action.textContent='Set '+type+' N';
+   const update=()=>{
+    const n=Number(length.value);
+    if(!Number.isInteger(n)||n<1||n>10000){length.setCustomValidity('Enter an integer from 1 to 10000.');length.reportValidity();return}
+    length.setCustomValidity('');
+    let source=$('source').value;
+    for(const r of [...rs].sort((a,b)=>b.a-a.a)){
+     const value=r.val.replace(tagPattern,(whole,t)=>t===type?'['+t+'_'+n+']':whole);
+     source=source.slice(0,r.a)+value+source.slice(r.b);
+    }
+    $('source').value=source;snapshot();refresh();
+   };
+   length.oninput=()=>length.setCustomValidity('');
+   length.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();update()}};
+   action.onclick=update;line.append(length,action);card.append(line);
+  }
+ }
+ if(!root.children.length){const el=document.createElement('div');el.className='empty';el.textContent=records.length?'No matching properties.':'No CSS declarations found. Paste a stylesheet or HTML with style tags.';root.append(el)}
+ $('status').textContent=records.length+' declarations · '+$('source').value.length+' characters';
+}
+function load(s,name){$('source').value=s;filename=name; snapshot();refresh()}
+$('source').addEventListener('input',()=>{clearTimeout(timer);timer=setTimeout(()=>{snapshot();refresh()},250)});
+$('scope').onchange=refresh;$('filter').oninput=refresh;
+$('sample').onclick=()=>load(sample,'newsletter.html');
+$('open').onclick=()=>$('file').click();
+$('file').onchange=async()=>{const f=$('file').files[0];if(f){try{load(await f.text(),f.name)}catch(e){$('status').textContent='Could not read file.'}}$('file').value=''};
+function step(n){clearTimeout(timer);snapshot();let next=pos+n;if(next>=0&&next<history.length){pos=next;$('source').value=history[pos];refresh()}buttons()}
+$('undo').onclick=()=>step(-1);$('redo').onclick=()=>{clearTimeout(timer);if(history[pos]!==$('source').value)snapshot();if(pos<history.length-1){pos++;$('source').value=history[pos];refresh()}buttons()};
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('source').value);$('status').textContent='Copied to clipboard.'}catch(e){$('source').focus();$('source').select();$('status').textContent='Code selected. Press Ctrl+C or Cmd+C to copy.'}};
+$('save').onclick=()=>{const blob=new Blob([$('source').value],{type:'text/plain;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};
+document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'&&document.activeElement===$('source'))return});
+const lower='abcdefghijklmnopqrstuvwxyz',upper=lower.toUpperCase(),digits='0123456789',symbols='!@#$%^&*()_+-=[]{}|;:,.<>?/~`';
+const alphabets={rndn:digits,rnda:upper+lower+digits,rndl:lower,rndu:upper,rnds:symbols,rndlu:upper+lower,rndln:lower+digits,rndun:upper+digits};
+const tagPattern=/\[(rndn|rnda|rndl|rndu|rnds|rndlu|rndln|rndun)_(N|\d+)\]/g;
+function refreshTagControls(){
+ const root=$('tagControls');root.replaceChildren();
+ const groups=new Map();
+ for(const m of $('source').value.matchAll(tagPattern)){
+  if(!groups.has(m[1]))groups.set(m[1],[]);
+  groups.get(m[1]).push(m[2]);
+ }
+ if(!groups.size){const e=document.createElement('p');e.className='muted';e.textContent='No random tags found. Add tags such as [rndn_N] to the source.';root.append(e);return}
+ for(const [type,lengths] of groups){
+  const card=document.createElement('div');card.className='card';
+  const label=document.createElement('label');label.textContent='['+type+'_N] · '+lengths.length+' use(s)';
+  const input=document.createElement('input');input.type='number';input.min='1';input.max='10000';input.step='1';input.style.marginTop='8px';
+  input.setAttribute('aria-label',type+' length');
+  const unique=new Set(lengths);input.value=unique.size===1&&lengths[0]!=='N'?lengths[0]:'';
+  input.placeholder=lengths.includes('N')?'Set N':'Mixed lengths';
+  const button=document.createElement('button');button.textContent='Apply length';button.style.marginLeft='8px';
+  const apply=()=>{
+   const n=Number(input.value);
+   if(!Number.isInteger(n)||n<1||n>10000){input.setCustomValidity('Enter an integer from 1 to 10000.');input.reportValidity();return}
+   input.setCustomValidity('');
+   $('source').value=$('source').value.replace(tagPattern,(whole,t)=>t===type?'['+t+'_'+n+']':whole);
+   snapshot();refresh();$('randomStatus').textContent='Updated '+type+' length to '+n+'.';
+  };
+  input.oninput=()=>input.setCustomValidity('');
+  input.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();apply()}};
+  button.onclick=apply;card.append(label,document.createElement('br'),input,button);root.append(card);
+ }
+}
+function validLength(){const n=Number($('randomLength').value);return Number.isInteger(n)&&n>=1&&n<=10000?n:0}
+function tagPreview(){const n=validLength();$('tagPreview').textContent=n?'['+$('randomType').value+'_'+n+']':'Enter a valid length';$('insertTag').disabled=!n}
+$('randomType').onchange=tagPreview;$('randomLength').oninput=tagPreview;
+$('insertTag').onclick=()=>{
+ const n=validLength();if(!n)return;
+ const el=$('source'),tag='['+$('randomType').value+'_'+n+']';
+ el.setRangeText(tag,el.selectionStart,el.selectionEnd,'end');el.focus();snapshot();refresh();
+ $('randomStatus').textContent='Tag inserted at the source cursor.';
+};
+function randomString(alphabet,n){
+ const limit=256-256%alphabet.length;let result='';
+ while(result.length<n){
+  const bytes=new Uint8Array(Math.min(65536,Math.max(32,(n-result.length)*2)));
+  crypto.getRandomValues(bytes);
+  for(const b of bytes){if(b<limit){result+=alphabet[b%alphabet.length];if(result.length===n)break}}
+ }
+ return result;
+}
+$('generateTags').onclick=()=>{
+ let count=0,skipped=0,total=0;
+ const source=$('source').value;
+ const result=source.replace(/\[(rndn|rnda|rndl|rndu|rnds|rndlu|rndln|rndun)_(\d+)\]/g,(tag,type,length)=>{
+  const n=Number(length);
+  if(!Number.isSafeInteger(n)||n<1||n>10000||total+n>1000000){skipped++;return tag}
+  total+=n;count++;return randomString(alphabets[type],n);
+ });
+ if(count){$('source').value=result;snapshot();refresh()}
+ $('randomStatus').textContent=count+' tags generated.'+(skipped?' '+skipped+' tags exceeded the length or total output limit.':'');
+};
+// Reinterleave style blocks and noncritical meta tags. Styles retain their
+// relative order to preserve the CSS cascade. Other head elements stay put.
+function reorderHead(source){
+ const heads=[...source.matchAll(/<head\b[^>]*>([\s\S]*?)<\/head\s*>/gi)];
+ let changed=0,eligible=0;
+ for(const head of heads.reverse()){
+  const body=head[1],offset=head.index+head[0].indexOf('>')+1;
+  const tokens=[...body.matchAll(/<!--[\s\S]*?-->|<style\b[^>]*>[\s\S]*?<\/style\s*>|<script\b[^>]*>[\s\S]*?<\/script\s*>|<meta\b[^>]*>/gi)];
+  const slots=tokens.filter(m=>/^<style\b/i.test(m[0])||(/^<meta\b/i.test(m[0])&&!/\bcharset\s*=|http-equiv\s*=\s*["']?content-type\b/i.test(m[0])));
+  const styles=slots.filter(m=>/^<style\b/i.test(m[0])).map(m=>m[0]);
+  const metas=slots.filter(m=>/^<meta\b/i.test(m[0])).map(m=>m[0]);
+  eligible+=slots.length;
+  if(!styles.length||!metas.length)continue;
+  const original=slots.map(m=>/^<style\b/i.test(m[0])?'S':'M').join('');
+  let order;
+  do{
+   const kinds=Array(styles.length).fill('S').concat(Array(metas.length).fill('M'));
+   for(let i=kinds.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[kinds[i],kinds[j]]=[kinds[j],kinds[i]]}
+   order=kinds.join('');
+  }while(order===original);
+  let si=0,mi=0;
+  const replacements=[...order].map(k=>k==='S'?styles[si++]:metas[mi++]);
+  for(let i=slots.length-1;i>=0;i--){
+   const m=slots[i];source=source.slice(0,offset+m.index)+replacements[i]+source.slice(offset+m.index+m[0].length);
+  }
+  changed++;
+ }
+ return {source,changed,eligible};
+}
+$('shuffleHead').onclick=()=>{
+ const result=reorderHead($('source').value);
+ if(result.changed){$('source').value=result.source;snapshot();refresh();$('headStatus').textContent='Reordered '+result.changed+' head section(s). Use Undo to restore.'}
+ else $('headStatus').textContent='No head with both style blocks and movable meta tags found.';
+};
+let variants=[];
+function headVariants(source,limit,keepOrder){
+ const heads=[...source.matchAll(/<head\b[^>]*>([\s\S]*?)<\/head\s*>/gi)];
+ if(!heads.length)return [];
+ // Vary the first head. Keep comments, scripts, charset and other elements fixed.
+ const h=heads[0],body=h[1],offset=h.index+h[0].indexOf('>')+1;
+ const tokens=[...body.matchAll(/<!--[\s\S]*?-->|<style\b[^>]*>[\s\S]*?<\/style\s*>|<script\b[^>]*>[\s\S]*?<\/script\s*>|<(?:meta|link)\b[^>]*>/gi)];
+ const slots=tokens.filter(m=>/^<style\b|^<link\b/i.test(m[0])||(/^<meta\b/i.test(m[0])&&!/\bcharset\s*=|http-equiv\s*=\s*["']?content-type\b/i.test(m[0])));
+ if(slots.length<2)return [];
+ const values=slots.map(m=>m[0]),seen=new Set([values.join('\u0000')]),results=[];
+ const isSheet=s=>/^<style\b/i.test(s)||(/^<link\b/i.test(s)&&/\brel\s*=\s*["']?stylesheet\b/i.test(s));
+ const sheets=values.filter(isSheet);
+ let attempts=0;
+ while(results.length<limit&&attempts++<Math.max(300,limit*100)){
+  const shuffled=values.slice();
+  for(let i=shuffled.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[shuffled[i],shuffled[j]]=[shuffled[j],shuffled[i]]}
+  if(keepOrder){let i=0;for(let j=0;j<shuffled.length;j++)if(isSheet(shuffled[j]))shuffled[j]=sheets[i++]}
+  const key=shuffled.join('\u0000');if(seen.has(key))continue;seen.add(key);
+  let result=source;
+  for(let i=slots.length-1;i>=0;i--){const m=slots[i];result=result.slice(0,offset+m.index)+shuffled[i]+result.slice(offset+m.index+m[0].length)}
+  results.push(result);
+ }
+ return results;
+}
+function showVariant(){if(variants.length)$('variantPreview').value=variants[Number($('variantSelect').value)]||''}
+$('makeVariants').onclick=()=>{
+ const n=Number($('variantCount').value);
+ if(!Number.isInteger(n)||n<1||n>100){$('headStatus').textContent='Choose a number from 1 to 100.';return}
+ variants=headVariants($('source').value,n,$('keepOrder').checked);
+ const select=$('variantSelect');select.replaceChildren();
+ variants.forEach((_,i)=>{const o=document.createElement('option');o.value=i;o.textContent='Variation '+(i+1);select.append(o)});
+ $('variantTools').hidden=!variants.length;showVariant();
+ $('headStatus').textContent=variants.length+' unique variations generated. '+(variants.length<n?'The available combinations or search limit may be smaller than requested.':'');
+};
+$('variantSelect').onchange=showVariant;
+$('applyVariant').onclick=()=>{if(variants.length){$('source').value=variants[Number($('variantSelect').value)];snapshot();refresh();$('headStatus').textContent='Variation applied. Undo restores the previous source.'}};
+// ZIP archive using uncompressed UTF-8 entries.
+function makeZip(files){
+ const enc=new TextEncoder(),parts=[],central=[];let offset=0,centralSize=0;
+ const crc=data=>{let c=0xffffffff;for(const b of data){c^=b;for(let k=0;k<8;k++)c=(c>>>1)^((c&1)?0xedb88320:0)}return (c^0xffffffff)>>>0};
+ const header=(size,fields)=>{const b=new Uint8Array(size),v=new DataView(b.buffer);for(const [at,val,width] of fields){if(width===4)v.setUint32(at,val,true);else v.setUint16(at,val,true)}return b};
+ for(const f of files){
+  const name=enc.encode(f.name),data=enc.encode(f.text),sum=crc(data);
+  const local=header(30,[[0,0x04034b50,4],[4,20,2],[6,0x800,2],[14,sum,4],[18,data.length,4],[22,data.length,4],[26,name.length,2]]);
+  const dir=header(46,[[0,0x02014b50,4],[4,20,2],[6,20,2],[8,0x800,2],[16,sum,4],[20,data.length,4],[24,data.length,4],[28,name.length,2],[42,offset,4]]);
+  parts.push(local,name,data);central.push(dir,name);offset+=local.length+name.length+data.length;centralSize+=dir.length+name.length;
+ }
+ const end=header(22,[[0,0x06054b50,4],[8,files.length,2],[10,files.length,2],[12,centralSize,4],[16,offset,4]]);
+ return new Blob([...parts,...central,end],{type:'application/zip'});
+}
+$('downloadVariants').onclick=()=>{
+ if(!variants.length)return;
+ const blob=makeZip(variants.map((s,i)=>({name:'variation-'+(i+1)+'.html',text:s})));
+ const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='head-variations.zip';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+};
+load(sample,'newsletter.html');
+</script>
+</body>
+</html>
